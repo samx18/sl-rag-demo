@@ -1,0 +1,16 @@
+[project]
+name = "sl-rag-demo"
+version = "0.1.0"
+description = "Hands-on RAG demo using Streamlit, Amazon Nova, and ChromaDB"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "streamlit>=1.45.0",
+    "chromadb>=1.0.0",
+    "boto3>=1.35.0",
+    "python-dotenv>=1.1.0",
+    "sentence-transformers>=4.1.0",
+]
+
+[tool.uv]
+dev-dependencies = []
