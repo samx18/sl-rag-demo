@@ -28,9 +28,8 @@ st.sidebar.markdown("---")
 
 # Model selector
 model_options = {
-    "Nova Lite": "amazon.nova-lite-v1:0",
-    "Nova Micro": "amazon.nova-micro-v1:0",
-    "Nova Pro": "amazon.nova-pro-v1:0",
+    "Nova 2 Lite": "nova-2-lite-v1",
+    "Nova 2 Pro": "nova-2-pro-v1",
 }
 selected_model_label = st.sidebar.selectbox("Amazon Nova Model", list(model_options.keys()))
 selected_model = model_options[selected_model_label]
@@ -40,8 +39,8 @@ n_results = st.sidebar.slider("Chunks to retrieve", 1, 10, 3)
 
 st.sidebar.markdown("---")
 st.sidebar.markdown(
-    "**Credentials**: set `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` "
-    "in your `.env` file. See `.env.example`."
+    "**Credentials**: set `NOVA_API_KEY` in your `.env` file. "
+    "Get your key at [nova.amazon.com/dev](https://nova.amazon.com/dev)."
 )
 
 # ── Main content with tabs ───────────────────────────────────────────────
@@ -188,11 +187,11 @@ with tab_query:
     )
 
     # Check for credentials
-    if config.AWS_ACCESS_KEY_ID == "your-access-key-here":
+    if config.NOVA_API_KEY == "your-api-key-here":
         st.warning(
-            "AWS credentials not configured. Copy `.env.example` to `.env` and fill in "
-            "your credentials. The retrieval step will still work, but generation requires "
-            "valid credentials."
+            "Nova API key not configured. Set `NOVA_API_KEY` in your `.env` file. "
+            "Get your key at https://nova.amazon.com/dev. "
+            "The retrieval step will still work, but generation requires a valid API key."
         )
 
     query = st.text_area("Your question", placeholder="e.g., What is the difference between CNNs and RNNs?")

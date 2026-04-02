@@ -1,18 +1,17 @@
 """
-Amazon Nova LLM client via AWS Bedrock.
+Amazon Nova LLM client via the Nova API (OpenAI-compatible).
 """
 
-import json
-import boto3
+from openai import OpenAI
 import config
 
+NOVA_BASE_URL = "https://api.nova.amazon.com/v1"
 
-def get_bedrock_client():
-    return boto3.client(
-        "bedrock-runtime",
-        region_name=config.AWS_DEFAULT_REGION,
-        aws_access_key_id=config.AWS_ACCESS_KEY_ID,
-        aws_secret_access_key=config.AWS_SECRET_ACCESS_KEY,
+
+def get_nova_client():
+    return OpenAI(
+        api_key=config.NOVA_API_KEY,
+        base_url=NOVA_BASE_URL,
     )
 
 
@@ -48,30 +47,24 @@ Student's question: {query}
 
 Provide a clear, educational answer based on the context above."""
 
-    # Amazon Nova uses the Bedrock Converse API
     try:
-        client = get_bedrock_client()
-        response = client.converse(
-            modelId=model_id,
-            system=[{"text": system_prompt}],
+        client = get_nova_client()
+        response = client.chat.completions.create(
+            model=model_id,
             messages=[
-                {"role": "user", "content": [{"text": user_message}]},
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_message},
             ],
-            inferenceConfig={
-                "maxTokens": 1024,
-                "temperature": 0.3,
-            },
+            temperature=0.3,
+            max_tokens=1024,
         )
-        return response["output"]["message"]["content"][0]["text"]
+        return response.choices[0].message.content
 
-    except client.exceptions.ClientError as e:
-        error_code = e.response["Error"]["Code"]
-        if error_code == "AccessDeniedException":
-            return (
-                "**Authentication Error**: Check your AWS credentials in `.env`. "
-                "Make sure you have access to Amazon Nova models in your AWS account. "
-                "Visit https://nova.amazon.com/dev for setup instructions."
-            )
-        return f"**AWS Error** ({error_code}): {e.response['Error']['Message']}"
     except Exception as e:
+        error_msg = str(e)
+        if "401" in error_msg or "403" in error_msg or "auth" in error_msg.lower():
+            return (
+                "**Authentication Error**: Check your `NOVA_API_KEY` in `.env`. "
+                "Visit https://nova.amazon.com/dev to get your API key."
+            )
         return f"**Error communicating with Amazon Nova**: {e}"
