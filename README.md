@@ -62,7 +62,7 @@ sl-rag-demo/
 
 ## Tech Stack
 
-- **LLM**: Amazon Nova (via AWS Bedrock)
+- **LLM**: Amazon Nova (via nova.amazon.com)
 - **Embeddings**: all-MiniLM-L6-v2 (sentence-transformers, runs locally)
 - **Vector DB**: ChromaDB (persistent, local)
 - **UI**: Streamlit
